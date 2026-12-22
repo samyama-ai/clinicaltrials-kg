@@ -1,0 +1,1014 @@
+{
+  "format": "samyama.queries/1",
+  "generated_by": "samyama 1.20.0",
+  "provenance": "authored",
+  "tenant": "default",
+  "publishable": true,
+  "entries": [
+    {
+      "id": "ct_trial_count",
+      "question": "How many clinical trials are in the graph?",
+      "paraphrases": [
+        "How many studies are registered?"
+      ],
+      "difficulty": "easy",
+      "cypher": "MATCH (t:ClinicalTrial) RETURN count(t) AS trials",
+      "rows": 1,
+      "hash": "fnv1a64:cf6388c9b979f692",
+      "unanswerable": false,
+      "params": [],
+      "work": 2
+    },
+    {
+      "id": "ct_trial_by_id",
+      "question": "What is trial {nct_id} about?",
+      "paraphrases": [
+        "Show the title, phase and status of a trial."
+      ],
+      "difficulty": "easy",
+      "cypher": "MATCH (t:ClinicalTrial {nct_id: $nct_id}) RETURN t.title AS title, t.phase AS phase, t.overall_status AS status, t.enrollment AS enrollment, t.start_date AS start_date",
+      "rows": 1,
+      "hash": "fnv1a64:64a906f4b14e7969",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "nct_id",
+          "type": "string",
+          "sample": "NCT04368728",
+          "enum_values": null
+        }
+      ],
+      "work": 575780
+    },
+    {
+      "id": "ct_status_breakdown",
+      "question": "How many trials are in each recruitment status?",
+      "paraphrases": [
+        "How many trials are completed, recruiting or terminated?"
+      ],
+      "difficulty": "easy",
+      "cypher": "MATCH (t:ClinicalTrial) WHERE t.overall_status IN ['COMPLETED','UNKNOWN','RECRUITING','TERMINATED','NOT_YET_RECRUITING','ACTIVE_NOT_RECRUITING','WITHDRAWN','ENROLLING_BY_INVITATION','SUSPENDED','WITHHELD','NO_LONGER_AVAILABLE','AVAILABLE','APPROVED_FOR_MARKETING','TEMPORARILY_NOT_AVAILABLE'] RETURN t.overall_status AS status, count(t) AS trials ORDER BY trials DESC, status",
+      "rows": 14,
+      "hash": "fnv1a64:fc907df64b8c912d",
+      "unanswerable": false,
+      "params": [],
+      "work": 1151548
+    },
+    {
+      "id": "ct_phase_breakdown",
+      "question": "How many trials are in each phase?",
+      "paraphrases": [],
+      "difficulty": "easy",
+      "cypher": "MATCH (t:ClinicalTrial) WHERE t.phase IN ['EARLY_PHASE1','PHASE1','PHASE1/PHASE2','PHASE2','PHASE2/PHASE3','PHASE3','PHASE4','NA'] RETURN t.phase AS phase, count(t) AS trials ORDER BY phase",
+      "rows": 8,
+      "hash": "fnv1a64:0423b220b38a1225",
+      "unanswerable": false,
+      "params": [],
+      "work": 1015120
+    },
+    {
+      "id": "ct_study_types",
+      "question": "How many trials are interventional, observational or expanded access?",
+      "paraphrases": [],
+      "difficulty": "easy",
+      "cypher": "MATCH (t:ClinicalTrial) WHERE t.study_type IS NOT NULL RETURN t.study_type AS study_type, count(t) AS trials ORDER BY trials DESC, study_type",
+      "rows": 3,
+      "hash": "fnv1a64:b8178954487b6a26",
+      "unanswerable": false,
+      "params": [],
+      "work": 1150600
+    },
+    {
+      "id": "ct_sponsor_classes",
+      "question": "How many sponsors are industry, government or other?",
+      "paraphrases": [],
+      "difficulty": "easy",
+      "cypher": "MATCH (s:Sponsor) WHERE s.class IS NOT NULL RETURN s.class AS class, count(s) AS sponsors ORDER BY sponsors DESC, class",
+      "rows": 9,
+      "hash": "fnv1a64:0a000f3180d680bb",
+      "unanswerable": false,
+      "params": [],
+      "work": 99064
+    },
+    {
+      "id": "ct_intervention_types",
+      "question": "How many interventions are drugs, devices, behavioural or other types?",
+      "paraphrases": [],
+      "difficulty": "easy",
+      "cypher": "MATCH (i:Intervention) WHERE i.type IS NOT NULL RETURN i.type AS type, count(i) AS interventions ORDER BY interventions DESC, type",
+      "rows": 11,
+      "hash": "fnv1a64:bc3c9d754a9c0a5e",
+      "unanswerable": false,
+      "params": [],
+      "work": 944583
+    },
+    {
+      "id": "ct_trial_sponsor",
+      "question": "Who sponsors trial {nct_id}?",
+      "paraphrases": [],
+      "difficulty": "easy",
+      "cypher": "MATCH (t:ClinicalTrial {nct_id: $nct_id})-[:SPONSORED_BY]->(s:Sponsor) RETURN s.name AS sponsor, s.class AS class ORDER BY sponsor",
+      "rows": 1,
+      "hash": "fnv1a64:a6d366ed4a583fcc",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "nct_id",
+          "type": "string",
+          "sample": "NCT04368728",
+          "enum_values": null
+        }
+      ],
+      "work": 49523
+    },
+    {
+      "id": "ct_trial_conditions",
+      "question": "Which conditions does trial {nct_id} study?",
+      "paraphrases": [],
+      "difficulty": "easy",
+      "cypher": "MATCH (t:ClinicalTrial {nct_id: $nct_id})-[:STUDIES]->(c:Condition) RETURN c.name AS condition ORDER BY condition",
+      "rows": 2,
+      "hash": "fnv1a64:61581c350e0ff819",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "nct_id",
+          "type": "string",
+          "sample": "NCT04368728",
+          "enum_values": null
+        }
+      ],
+      "work": 125697
+    },
+    {
+      "id": "ct_trial_interventions",
+      "question": "What interventions does trial {nct_id} test?",
+      "paraphrases": [],
+      "difficulty": "easy",
+      "cypher": "MATCH (t:ClinicalTrial {nct_id: $nct_id})-[:TESTS]->(i:Intervention) RETURN i.name AS intervention, i.type AS type ORDER BY intervention",
+      "rows": 4,
+      "hash": "fnv1a64:327b726da29eb2c0",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "nct_id",
+          "type": "string",
+          "sample": "NCT04368728",
+          "enum_values": null
+        }
+      ],
+      "work": 472291
+    },
+    {
+      "id": "ct_trial_primary_outcomes",
+      "question": "What are the primary outcomes of trial {nct_id}?",
+      "paraphrases": [
+        "What does a trial measure as its primary endpoint?"
+      ],
+      "difficulty": "easy",
+      "cypher": "MATCH (t:ClinicalTrial {nct_id: $nct_id})-[:MEASURES]->(o:Outcome) WHERE o.type = 'primary' RETURN o.measure AS measure, o.time_frame AS time_frame ORDER BY measure, time_frame",
+      "rows": 37,
+      "hash": "fnv1a64:714a625e43f91820",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "nct_id",
+          "type": "string",
+          "sample": "NCT04368728",
+          "enum_values": null
+        }
+      ],
+      "work": 575927
+    },
+    {
+      "id": "ct_trial_countries",
+      "question": "In which countries does trial {nct_id} have sites, and how many?",
+      "paraphrases": [],
+      "difficulty": "easy",
+      "cypher": "MATCH (t:ClinicalTrial {nct_id: $nct_id})-[:CONDUCTED_AT]->(s:Site) RETURN s.country AS country, count(s) AS sites ORDER BY sites DESC, country",
+      "rows": 6,
+      "hash": "fnv1a64:76ee9d3663bf71ef",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "nct_id",
+          "type": "string",
+          "sample": "NCT04368728",
+          "enum_values": null
+        }
+      ],
+      "work": 575966
+    },
+    {
+      "id": "ct_trial_arms",
+      "question": "What arms does trial {nct_id} have?",
+      "paraphrases": [],
+      "difficulty": "easy",
+      "cypher": "MATCH (t:ClinicalTrial {nct_id: $nct_id})-[:HAS_ARM]->(a:ArmGroup) RETURN a.label AS arm, a.type AS type ORDER BY arm",
+      "rows": 20,
+      "hash": "fnv1a64:63982158ed3fec63",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "nct_id",
+          "type": "string",
+          "sample": "NCT04368728",
+          "enum_values": null
+        }
+      ],
+      "work": 575839
+    },
+    {
+      "id": "ct_trial_publications",
+      "question": "Which publications are linked to trial {nct_id}?",
+      "paraphrases": [],
+      "difficulty": "easy",
+      "cypher": "MATCH (t:ClinicalTrial {nct_id: $nct_id})-[:PUBLISHED_IN]->(p:Publication) RETURN p.pmid AS pmid, p.reference_type AS reference_type ORDER BY pmid",
+      "rows": 15,
+      "hash": "fnv1a64:8fd7b3f1c1cd7b44",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "nct_id",
+          "type": "string",
+          "sample": "NCT04368728",
+          "enum_values": null
+        }
+      ],
+      "work": 575824
+    },
+    {
+      "id": "ct_condition_trial_count",
+      "question": "How many trials study {condition}?",
+      "paraphrases": [],
+      "difficulty": "easy",
+      "cypher": "MATCH (c:Condition {name: $condition})<-[:STUDIES]-(t:ClinicalTrial) RETURN count(t) AS trials",
+      "rows": 1,
+      "hash": "fnv1a64:ff1e3e591b6fdc2e",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "condition",
+          "type": "string",
+          "sample": "Type 2 Diabetes",
+          "enum_values": null
+        }
+      ],
+      "work": 128142
+    },
+    {
+      "id": "ct_condition_by_status",
+      "question": "How many {condition} trials are in each status?",
+      "paraphrases": [
+        "How many trials for a condition are recruiting?"
+      ],
+      "difficulty": "medium",
+      "cypher": "MATCH (c:Condition {name: $condition})<-[:STUDIES]-(t:ClinicalTrial) RETURN t.overall_status AS status, count(t) AS trials ORDER BY trials DESC, status",
+      "rows": 10,
+      "hash": "fnv1a64:01ce78bc6b7b3bc0",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "condition",
+          "type": "string",
+          "sample": "Type 2 Diabetes",
+          "enum_values": null
+        }
+      ],
+      "work": 128170
+    },
+    {
+      "id": "ct_condition_by_phase",
+      "question": "How are {condition} trials distributed across phases?",
+      "paraphrases": [],
+      "difficulty": "medium",
+      "cypher": "MATCH (c:Condition {name: $condition})<-[:STUDIES]-(t:ClinicalTrial) WHERE t.phase IS NOT NULL RETURN t.phase AS phase, count(t) AS trials ORDER BY phase",
+      "rows": 8,
+      "hash": "fnv1a64:359e2dc69470dd09",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "condition",
+          "type": "string",
+          "sample": "Type 2 Diabetes",
+          "enum_values": null
+        }
+      ],
+      "work": 130220
+    },
+    {
+      "id": "ct_condition_recruiting_phase",
+      "question": "Which {phase} trials for {condition} are recruiting?",
+      "paraphrases": [
+        "Find recruiting late-stage trials for a disease."
+      ],
+      "difficulty": "medium",
+      "cypher": "MATCH (c:Condition {name: $condition})<-[:STUDIES]-(t:ClinicalTrial) WHERE t.phase = $phase AND t.overall_status = 'RECRUITING' RETURN t.nct_id AS nct_id, t.title AS title, t.enrollment AS enrollment ORDER BY nct_id",
+      "rows": 14,
+      "hash": "fnv1a64:6fd6c7ec968a391b",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "condition",
+          "type": "string",
+          "sample": "Type 2 Diabetes",
+          "enum_values": null
+        },
+        {
+          "name": "phase",
+          "type": "string",
+          "sample": "PHASE3",
+          "enum_values": [
+            "EARLY_PHASE1",
+            "PHASE1",
+            "PHASE1/PHASE2",
+            "PHASE2",
+            "PHASE2/PHASE3",
+            "PHASE3",
+            "PHASE4",
+            "NA"
+          ]
+        }
+      ],
+      "work": 125746
+    },
+    {
+      "id": "ct_condition_top_sponsors",
+      "question": "Which sponsors run the most {condition} trials?",
+      "paraphrases": [],
+      "difficulty": "medium",
+      "cypher": "MATCH (c:Condition {name: $condition})<-[:STUDIES]-(t:ClinicalTrial)-[:SPONSORED_BY]->(s:Sponsor) RETURN s.name AS sponsor, s.class AS class, count(t) AS trials ORDER BY trials DESC, sponsor LIMIT 10",
+      "rows": 10,
+      "hash": "fnv1a64:d83cea5a64bff694",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "condition",
+          "type": "string",
+          "sample": "Type 2 Diabetes",
+          "enum_values": null
+        }
+      ],
+      "work": 132598
+    },
+    {
+      "id": "ct_condition_sponsor_class",
+      "question": "How many {condition} trials are sponsored by industry versus others?",
+      "paraphrases": [
+        "Compare industry and non-industry sponsorship for a disease."
+      ],
+      "difficulty": "medium",
+      "cypher": "MATCH (c:Condition {name: $condition})<-[:STUDIES]-(t:ClinicalTrial)-[:SPONSORED_BY]->(s:Sponsor) RETURN s.class AS class, count(t) AS trials ORDER BY trials DESC, class",
+      "rows": 7,
+      "hash": "fnv1a64:ff81bcf3cecdda20",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "condition",
+          "type": "string",
+          "sample": "Type 2 Diabetes",
+          "enum_values": null
+        }
+      ],
+      "work": 130611
+    },
+    {
+      "id": "ct_condition_countries",
+      "question": "Which countries host the most {condition} trials?",
+      "paraphrases": [],
+      "difficulty": "medium",
+      "cypher": "MATCH (c:Condition {name: $condition})<-[:STUDIES]-(t:ClinicalTrial)-[:CONDUCTED_AT]->(s:Site) WITH s.country AS country, count(DISTINCT t) AS trials RETURN country, trials ORDER BY trials DESC, country LIMIT 10",
+      "rows": 10,
+      "hash": "fnv1a64:faf20c38bd95ead1",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "condition",
+          "type": "string",
+          "sample": "Type 2 Diabetes",
+          "enum_values": null
+        }
+      ],
+      "work": 145032
+    },
+    {
+      "id": "ct_condition_top_interventions",
+      "question": "Which drugs are tested most often in {condition} trials?",
+      "paraphrases": [],
+      "difficulty": "medium",
+      "cypher": "MATCH (c:Condition {name: $condition})<-[:STUDIES]-(t:ClinicalTrial)-[:TESTS]->(i:Intervention) WHERE i.type = 'DRUG' RETURN i.name AS drug, count(t) AS trials ORDER BY trials DESC, drug LIMIT 10",
+      "rows": 10,
+      "hash": "fnv1a64:d325a737b595b262",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "condition",
+          "type": "string",
+          "sample": "Type 2 Diabetes",
+          "enum_values": null
+        }
+      ],
+      "work": 133886
+    },
+    {
+      "id": "ct_condition_primary_outcomes",
+      "question": "What primary outcomes are most common in {phase} {condition} trials?",
+      "paraphrases": [],
+      "difficulty": "medium",
+      "cypher": "MATCH (c:Condition {name: $condition})<-[:STUDIES]-(t:ClinicalTrial)-[:MEASURES]->(o:Outcome) WHERE t.phase = $phase AND o.type = 'primary' RETURN o.measure AS measure, count(t) AS trials ORDER BY trials DESC, measure LIMIT 10",
+      "rows": 10,
+      "hash": "fnv1a64:0907ab877acbf652",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "condition",
+          "type": "string",
+          "sample": "Type 2 Diabetes",
+          "enum_values": null
+        },
+        {
+          "name": "phase",
+          "type": "string",
+          "sample": "PHASE3",
+          "enum_values": [
+            "EARLY_PHASE1",
+            "PHASE1",
+            "PHASE1/PHASE2",
+            "PHASE2",
+            "PHASE2/PHASE3",
+            "PHASE3",
+            "PHASE4",
+            "NA"
+          ]
+        }
+      ],
+      "work": 127242
+    },
+    {
+      "id": "ct_condition_top_aes",
+      "question": "Which adverse events are reported in the most {condition} trials?",
+      "paraphrases": [
+        "What side effects come up most in trials for a disease?"
+      ],
+      "difficulty": "medium",
+      "cypher": "MATCH (c:Condition {name: $condition})<-[:STUDIES]-(t:ClinicalTrial)-[:REPORTED]->(a:AdverseEvent) RETURN a.term AS adverse_event, count(DISTINCT t) AS trials ORDER BY trials DESC, adverse_event LIMIT 10",
+      "rows": 10,
+      "hash": "fnv1a64:dbff10d7301205d3",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "condition",
+          "type": "string",
+          "sample": "Type 2 Diabetes",
+          "enum_values": null
+        }
+      ],
+      "work": 157718
+    },
+    {
+      "id": "ct_condition_organ_systems",
+      "question": "Which organ systems are most affected in {condition} trials?",
+      "paraphrases": [],
+      "difficulty": "medium",
+      "cypher": "MATCH (c:Condition {name: $condition})<-[:STUDIES]-(t:ClinicalTrial)-[:REPORTED]->(a:AdverseEvent) RETURN a.organ_system AS organ_system, count(DISTINCT t) AS trials ORDER BY trials DESC, organ_system LIMIT 10",
+      "rows": 10,
+      "hash": "fnv1a64:ca255aa2a7059c24",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "condition",
+          "type": "string",
+          "sample": "Breast Cancer",
+          "enum_values": null
+        }
+      ],
+      "work": 382480
+    },
+    {
+      "id": "ct_condition_start_trend",
+      "question": "How many {condition} trials started each year since {since}?",
+      "paraphrases": [
+        "What is the trend in new trials for a disease?"
+      ],
+      "difficulty": "hard",
+      "cypher": "MATCH (c:Condition {name: $condition})<-[:STUDIES]-(t:ClinicalTrial) WHERE t.start_date >= $since WITH substring(t.start_date, 0, 4) AS year, t RETURN year, count(t) AS trials, round(avg(t.enrollment)) AS avg_enrollment ORDER BY year",
+      "rows": 10,
+      "hash": "fnv1a64:a085b82fac8ba754",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "condition",
+          "type": "string",
+          "sample": "Heart Failure",
+          "enum_values": null
+        },
+        {
+          "name": "since",
+          "type": "string",
+          "sample": "2019-01-01",
+          "enum_values": null
+        }
+      ],
+      "work": 132569
+    },
+    {
+      "id": "ct_condition_terminated",
+      "question": "Which {condition} trials were terminated?",
+      "paraphrases": [],
+      "difficulty": "medium",
+      "cypher": "MATCH (c:Condition {name: $condition})<-[:STUDIES]-(t:ClinicalTrial) WHERE t.overall_status = 'TERMINATED' RETURN t.nct_id AS nct_id, t.title AS title ORDER BY nct_id",
+      "rows": 254,
+      "hash": "fnv1a64:f15dda80be260a0f",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "condition",
+          "type": "string",
+          "sample": "COVID-19",
+          "enum_values": null
+        }
+      ],
+      "work": 126706
+    },
+    {
+      "id": "ct_condition_largest",
+      "question": "What are the largest {condition} trials by enrollment?",
+      "paraphrases": [],
+      "difficulty": "medium",
+      "cypher": "MATCH (c:Condition {name: $condition})<-[:STUDIES]-(t:ClinicalTrial) WHERE t.enrollment IS NOT NULL RETURN t.nct_id AS nct_id, t.title AS title, t.enrollment AS enrollment ORDER BY enrollment DESC, nct_id LIMIT 10",
+      "rows": 10,
+      "hash": "fnv1a64:be9475a7f00d542d",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "condition",
+          "type": "string",
+          "sample": "COVID-19",
+          "enum_values": null
+        }
+      ],
+      "work": 132036
+    },
+    {
+      "id": "ct_drug_trials",
+      "question": "How many trials test {drug}, and in which phases?",
+      "paraphrases": [],
+      "difficulty": "medium",
+      "cypher": "MATCH (d:Drug {name: $drug})<-[:CODED_AS_DRUG]-(:Intervention)<-[:TESTS]-(t:ClinicalTrial) WITH DISTINCT t RETURN t.phase AS phase, count(t) AS trials ORDER BY trials DESC, phase",
+      "rows": 9,
+      "hash": "fnv1a64:e902328d658bec53",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "drug",
+          "type": "string",
+          "sample": "Metformin",
+          "enum_values": null
+        }
+      ],
+      "work": 7877
+    },
+    {
+      "id": "ct_drug_conditions",
+      "question": "Which conditions is {drug} tested for?",
+      "paraphrases": [
+        "What diseases is a drug being studied in?"
+      ],
+      "difficulty": "medium",
+      "cypher": "MATCH (d:Drug {name: $drug})<-[:CODED_AS_DRUG]-(:Intervention)<-[:TESTS]-(t:ClinicalTrial)-[:STUDIES]->(c:Condition) RETURN c.name AS condition, count(DISTINCT t) AS trials ORDER BY trials DESC, condition LIMIT 15",
+      "rows": 15,
+      "hash": "fnv1a64:9970be42f394e43d",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "drug",
+          "type": "string",
+          "sample": "Metformin",
+          "enum_values": null
+        }
+      ],
+      "work": 9951
+    },
+    {
+      "id": "ct_drug_repurposing",
+      "question": "Which Phase 3 trials test {drug} for something other than diabetes?",
+      "paraphrases": [
+        "Is a diabetes drug being repurposed in late-stage trials?"
+      ],
+      "difficulty": "hard",
+      "cypher": "MATCH (d:Drug {name: $drug})<-[:CODED_AS_DRUG]-(:Intervention)<-[:TESTS]-(t:ClinicalTrial) WHERE t.phase = 'PHASE3' WITH DISTINCT t MATCH (t)-[:STUDIES]->(c:Condition) WITH t, collect(toLower(c.name)) AS conds WHERE none(n IN conds WHERE n CONTAINS 'diabet') RETURN t.nct_id AS nct_id, t.title AS title ORDER BY nct_id",
+      "rows": 67,
+      "hash": "fnv1a64:ee14dd349f6884ae",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "drug",
+          "type": "string",
+          "sample": "Metformin",
+          "enum_values": null
+        }
+      ],
+      "work": 6644
+    },
+    {
+      "id": "ct_drug_top_aes",
+      "question": "Which adverse events are reported most across trials that test {drug}?",
+      "paraphrases": [],
+      "difficulty": "hard",
+      "cypher": "MATCH (d:Drug {name: $drug})<-[:CODED_AS_DRUG]-(:Intervention)<-[:TESTS]-(t:ClinicalTrial) WITH DISTINCT t MATCH (t)-[:REPORTED]->(a:AdverseEvent) RETURN a.term AS adverse_event, count(DISTINCT t) AS trials ORDER BY trials DESC, adverse_event LIMIT 10",
+      "rows": 10,
+      "hash": "fnv1a64:a86a10374b604a00",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "drug",
+          "type": "string",
+          "sample": "Metformin",
+          "enum_values": null
+        }
+      ],
+      "work": 57404
+    },
+    {
+      "id": "ct_drugs_most_trials",
+      "question": "Which DrugBank drugs are tested in the most trials?",
+      "paraphrases": [],
+      "difficulty": "medium",
+      "cypher": "MATCH (d:Drug)<-[:CODED_AS_DRUG]-(:Intervention)<-[:TESTS]-(t:ClinicalTrial) RETURN d.name AS drug, d.drugbank_id AS drugbank_id, count(DISTINCT t) AS trials ORDER BY trials DESC, drug LIMIT 15",
+      "rows": 15,
+      "hash": "fnv1a64:0a0a882ddbae26f0",
+      "unanswerable": false,
+      "params": [],
+      "work": 179359
+    },
+    {
+      "id": "ct_sponsor_portfolio",
+      "question": "How many trials has {sponsor} sponsored, by status?",
+      "paraphrases": [],
+      "difficulty": "medium",
+      "cypher": "MATCH (s:Sponsor {name: $sponsor})<-[:SPONSORED_BY]-(t:ClinicalTrial) RETURN t.overall_status AS status, count(t) AS trials ORDER BY trials DESC, status",
+      "rows": 10,
+      "hash": "fnv1a64:66793e12550477af",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "sponsor",
+          "type": "string",
+          "sample": "Pfizer",
+          "enum_values": null
+        }
+      ],
+      "work": 52790
+    },
+    {
+      "id": "ct_sponsor_conditions",
+      "question": "Which conditions does {sponsor} run the most trials in?",
+      "paraphrases": [],
+      "difficulty": "medium",
+      "cypher": "MATCH (s:Sponsor {name: $sponsor})<-[:SPONSORED_BY]-(t:ClinicalTrial)-[:STUDIES]->(c:Condition) RETURN c.name AS condition, count(t) AS trials ORDER BY trials DESC, condition LIMIT 10",
+      "rows": 10,
+      "hash": "fnv1a64:5c1af1e9e1948d60",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "sponsor",
+          "type": "string",
+          "sample": "Pfizer",
+          "enum_values": null
+        }
+      ],
+      "work": 59675
+    },
+    {
+      "id": "ct_sponsor_termination_rate",
+      "question": "What share of {sponsor}'s finished trials were terminated?",
+      "paraphrases": [],
+      "difficulty": "hard",
+      "cypher": "MATCH (s:Sponsor {name: $sponsor})<-[:SPONSORED_BY]-(t:ClinicalTrial) WHERE t.overall_status IN ['COMPLETED','TERMINATED'] WITH count(t) AS finished, sum(CASE WHEN t.overall_status = 'TERMINATED' THEN 1 ELSE 0 END) AS terminated RETURN finished, terminated, round(100.0 * terminated / finished) AS pct_terminated",
+      "rows": 1,
+      "hash": "fnv1a64:de922693f72592b6",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "sponsor",
+          "type": "string",
+          "sample": "Pfizer",
+          "enum_values": null
+        }
+      ],
+      "work": 55655
+    },
+    {
+      "id": "ct_top_industry_sponsors",
+      "question": "Which industry sponsors run the most trials?",
+      "paraphrases": [],
+      "difficulty": "medium",
+      "cypher": "MATCH (s:Sponsor {class: 'INDUSTRY'})<-[:SPONSORED_BY]-(t:ClinicalTrial) RETURN s.name AS sponsor, count(t) AS trials ORDER BY trials DESC, sponsor LIMIT 10",
+      "rows": 10,
+      "hash": "fnv1a64:d2fc0479489f0cb6",
+      "unanswerable": false,
+      "params": [],
+      "work": 224027
+    },
+    {
+      "id": "ct_country_site_counts",
+      "question": "Which countries have the most trial sites?",
+      "paraphrases": [],
+      "difficulty": "medium",
+      "cypher": "MATCH (s:Site) WHERE s.country IS NOT NULL RETURN s.country AS country, count(s) AS sites ORDER BY sites DESC, country LIMIT 15",
+      "rows": 15,
+      "hash": "fnv1a64:1dba45866ef23689",
+      "unanswerable": false,
+      "params": [],
+      "work": 2060555
+    },
+    {
+      "id": "ct_city_trials",
+      "question": "Which cities in {country} host the most trials?",
+      "paraphrases": [],
+      "difficulty": "medium",
+      "cypher": "MATCH (t:ClinicalTrial)-[:CONDUCTED_AT]->(s:Site {country: $country}) WITH s.city AS city, count(DISTINCT t) AS trials WHERE city IS NOT NULL RETURN city, trials ORDER BY trials DESC, city LIMIT 10",
+      "rows": 10,
+      "hash": "fnv1a64:595ac410d1714d20",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "country",
+          "type": "string",
+          "sample": "India",
+          "enum_values": null
+        }
+      ],
+      "work": 632686
+    },
+    {
+      "id": "ct_country_recruiting",
+      "question": "How many trials are recruiting in {country}?",
+      "paraphrases": [],
+      "difficulty": "medium",
+      "cypher": "MATCH (t:ClinicalTrial)-[:CONDUCTED_AT]->(s:Site {country: $country}) WHERE t.overall_status = 'RECRUITING' RETURN count(DISTINCT t) AS recruiting_trials",
+      "rows": 1,
+      "hash": "fnv1a64:b6aa33f214643bfe",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "country",
+          "type": "string",
+          "sample": "India",
+          "enum_values": null
+        }
+      ],
+      "work": 647349
+    },
+    {
+      "id": "ct_multinational_trials",
+      "question": "Which trials run in the most countries?",
+      "paraphrases": [
+        "What are the most international trials?"
+      ],
+      "difficulty": "hard",
+      "cypher": "MATCH (t:ClinicalTrial)-[:CONDUCTED_AT]->(s:Site) WITH t, count(DISTINCT s.country) AS countries WHERE countries >= 40 RETURN t.nct_id AS nct_id, t.title AS title, countries ORDER BY countries DESC, nct_id LIMIT 10",
+      "rows": 10,
+      "hash": "fnv1a64:825b7dc724e432e0",
+      "unanswerable": false,
+      "params": [],
+      "work": 3985858
+    },
+    {
+      "id": "ct_results_reported",
+      "question": "How many completed trials posted results?",
+      "paraphrases": [],
+      "difficulty": "medium",
+      "cypher": "MATCH (t:ClinicalTrial) WHERE t.overall_status = 'COMPLETED' RETURN sum(CASE WHEN t.has_results THEN 1 ELSE 0 END) AS with_results, count(t) AS completed",
+      "rows": 1,
+      "hash": "fnv1a64:f67ebc1e13747784",
+      "unanswerable": false,
+      "params": [],
+      "work": 890118
+    },
+    {
+      "id": "ct_terminated_with_reason",
+      "question": "How many terminated trials record why they were stopped?",
+      "paraphrases": [
+        "Does the graph say why trials were stopped?"
+      ],
+      "difficulty": "medium",
+      "cypher": "MATCH (t:ClinicalTrial) WHERE t.overall_status = 'TERMINATED' RETURN count(t) AS terminated, sum(CASE WHEN t.why_stopped IS NOT NULL THEN 1 ELSE 0 END) AS with_reason",
+      "rows": 1,
+      "hash": "fnv1a64:c85fd9ae00854b4d",
+      "unanswerable": false,
+      "params": [],
+      "work": 608819
+    },
+    {
+      "id": "ct_publication_types",
+      "question": "How many trial publications are background, derived or results papers?",
+      "paraphrases": [],
+      "difficulty": "easy",
+      "cypher": "MATCH (p:Publication) RETURN p.reference_type AS reference_type, count(p) AS publications ORDER BY publications DESC, reference_type",
+      "rows": 3,
+      "hash": "fnv1a64:3998c3a245112b82",
+      "unanswerable": false,
+      "params": [],
+      "work": 750123
+    },
+    {
+      "id": "ct_result_pubs_for_ae",
+      "question": "Which results publications come from completed trials that reported {term}?",
+      "paraphrases": [
+        "Find papers from trials where a given adverse event was reported."
+      ],
+      "difficulty": "hard",
+      "cypher": "MATCH (a:AdverseEvent {term: $term})<-[:REPORTED]-(t:ClinicalTrial)-[:PUBLISHED_IN]->(p:Publication) WHERE t.overall_status = 'COMPLETED' AND p.reference_type = 'RESULT' RETURN DISTINCT t.nct_id AS nct_id, p.pmid AS pmid ORDER BY nct_id, pmid LIMIT 20",
+      "rows": 20,
+      "hash": "fnv1a64:ec921999746e7d85",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "term",
+          "type": "string",
+          "sample": "Lactic acidosis",
+          "enum_values": null
+        }
+      ],
+      "work": 151604
+    },
+    {
+      "id": "ct_ae_most_trials",
+      "question": "Which adverse events are reported by the most trials overall?",
+      "paraphrases": [],
+      "difficulty": "medium",
+      "cypher": "MATCH (t:ClinicalTrial)-[:REPORTED]->(a:AdverseEvent) RETURN a.term AS adverse_event, count(DISTINCT t) AS trials ORDER BY trials DESC, adverse_event LIMIT 10",
+      "rows": 10,
+      "hash": "fnv1a64:e9e8aaad95b0d6b7",
+      "unanswerable": false,
+      "params": [],
+      "work": 437153
+    },
+    {
+      "id": "ct_ae_organ_system",
+      "question": "How many distinct adverse event terms fall under {organ_system}?",
+      "paraphrases": [],
+      "difficulty": "medium",
+      "cypher": "MATCH (a:AdverseEvent {organ_system: $organ_system}) RETURN count(a) AS terms",
+      "rows": 1,
+      "hash": "fnv1a64:5fd227a5b967e825",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "organ_system",
+          "type": "string",
+          "sample": "Cardiac disorders",
+          "enum_values": null
+        }
+      ],
+      "work": 153369
+    },
+    {
+      "id": "ct_shared_interventions",
+      "question": "Which drugs are tested in trials for both {condition_a} and {condition_b}?",
+      "paraphrases": [
+        "What treatments do two diseases share in trials?"
+      ],
+      "difficulty": "hard",
+      "cypher": "MATCH (a:Condition {name: $condition_a})<-[:STUDIES]-(:ClinicalTrial)-[:TESTS]->(i:Intervention) WHERE i.type = 'DRUG' WITH DISTINCT i MATCH (i)<-[:TESTS]-(:ClinicalTrial)-[:STUDIES]->(b:Condition {name: $condition_b}) RETURN DISTINCT i.name AS drug ORDER BY drug",
+      "rows": 65,
+      "hash": "fnv1a64:18b7a5eee6e0e81b",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "condition_a",
+          "type": "string",
+          "sample": "Heart Failure",
+          "enum_values": null
+        },
+        {
+          "name": "condition_b",
+          "type": "string",
+          "sample": "Type 2 Diabetes",
+          "enum_values": null
+        }
+      ],
+      "work": 163025
+    },
+    {
+      "id": "ct_placebo_controlled_share",
+      "question": "What share of {condition} trials have a placebo arm?",
+      "paraphrases": [],
+      "difficulty": "hard",
+      "cypher": "MATCH (c:Condition {name: $condition})<-[:STUDIES]-(t:ClinicalTrial) OPTIONAL MATCH (t)-[:HAS_ARM]->(a:ArmGroup {type: 'PLACEBO_COMPARATOR'}) WITH t, count(a) AS placebo_arms RETURN count(t) AS trials, sum(CASE WHEN placebo_arms > 0 THEN 1 ELSE 0 END) AS placebo_controlled",
+      "rows": 1,
+      "hash": "fnv1a64:80bd00f3b7e99f96",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "condition",
+          "type": "string",
+          "sample": "Alzheimer Disease",
+          "enum_values": null
+        }
+      ],
+      "work": 130877
+    },
+    {
+      "id": "ct_sponsor_countries",
+      "question": "In which countries does {sponsor} run the most trials?",
+      "paraphrases": [],
+      "difficulty": "hard",
+      "cypher": "MATCH (s:Sponsor {name: $sponsor})<-[:SPONSORED_BY]-(t:ClinicalTrial)-[:CONDUCTED_AT]->(site:Site) WITH site.country AS country, count(DISTINCT t) AS trials WHERE country IS NOT NULL RETURN country, trials ORDER BY trials DESC, country LIMIT 10",
+      "rows": 10,
+      "hash": "fnv1a64:7e7f2094b59c57d2",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "sponsor",
+          "type": "string",
+          "sample": "Pfizer",
+          "enum_values": null
+        }
+      ],
+      "work": 149242
+    },
+    {
+      "id": "ct_condition_us_vs_eu",
+      "question": "How many {condition} trials have sites in the United States versus Germany, France and Italy?",
+      "paraphrases": [
+        "Compare US and EU site footprints for a disease."
+      ],
+      "difficulty": "hard",
+      "cypher": "MATCH (c:Condition {name: $condition})<-[:STUDIES]-(t:ClinicalTrial)-[:CONDUCTED_AT]->(s:Site) WHERE s.country IN ['United States','Germany','France','Italy'] WITH t, collect(DISTINCT s.country) AS cs RETURN sum(CASE WHEN 'United States' IN cs THEN 1 ELSE 0 END) AS us_trials, sum(CASE WHEN any(x IN cs WHERE x <> 'United States') THEN 1 ELSE 0 END) AS eu_trials",
+      "rows": 1,
+      "hash": "fnv1a64:a91b4be71d19a2e6",
+      "unanswerable": false,
+      "params": [
+        {
+          "name": "condition",
+          "type": "string",
+          "sample": "Breast Cancer",
+          "enum_values": null
+        }
+      ],
+      "work": 282993
+    },
+    {
+      "id": "ct_unanswerable_cost",
+      "question": "Which diabetes drug in Phase 3 trials has the lowest monthly treatment cost?",
+      "paraphrases": [],
+      "difficulty": "hard",
+      "cypher": "MATCH (i:Intervention) WHERE i.monthly_cost IS NOT NULL RETURN i.name AS drug, i.monthly_cost AS cost ORDER BY cost, drug",
+      "rows": 0,
+      "hash": "fnv1a64:cbf29ce484222325",
+      "unanswerable": true,
+      "params": [],
+      "work": 472275
+    },
+    {
+      "id": "ct_unanswerable_participants",
+      "question": "Which participants in trial NCT00000102 had a serious adverse event, and how old were they?",
+      "paraphrases": [],
+      "difficulty": "hard",
+      "cypher": "MATCH (p:Participant) RETURN p.age AS age ORDER BY age",
+      "rows": 0,
+      "hash": "fnv1a64:cbf29ce484222325",
+      "unanswerable": true,
+      "params": [],
+      "work": 0
+    },
+    {
+      "id": "ct_unanswerable_fda_date",
+      "question": "On what date did the FDA approve semaglutide for weight management?",
+      "paraphrases": [],
+      "difficulty": "medium",
+      "cypher": "MATCH (d:Drug) WHERE d.fda_approval_date IS NOT NULL RETURN d.name AS drug, d.fda_approval_date AS approved ORDER BY drug",
+      "rows": 0,
+      "hash": "fnv1a64:cbf29ce484222325",
+      "unanswerable": true,
+      "params": [],
+      "work": 5256
+    },
+    {
+      "id": "ct_unanswerable_prescribers",
+      "question": "Which physicians in Massachusetts prescribe metformin most often?",
+      "paraphrases": [],
+      "difficulty": "medium",
+      "cypher": "MATCH (p:Physician) RETURN p.name AS physician ORDER BY physician",
+      "rows": 0,
+      "hash": "fnv1a64:cbf29ce484222325",
+      "unanswerable": true,
+      "params": [],
+      "work": 0
+    },
+    {
+      "id": "ct_unanswerable_coverage",
+      "question": "Is pembrolizumab covered by Medicare for lung cancer?",
+      "paraphrases": [],
+      "difficulty": "medium",
+      "cypher": "MATCH (d:Drug) WHERE d.medicare_covered IS NOT NULL RETURN d.name AS drug, d.medicare_covered AS covered ORDER BY drug",
+      "rows": 0,
+      "hash": "fnv1a64:cbf29ce484222325",
+      "unanswerable": true,
+      "params": [],
+      "work": 5256
+    }
+  ]
+}
