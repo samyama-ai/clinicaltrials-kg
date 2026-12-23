@@ -1,0 +1,61 @@
+{
+  "format": "samyama.icons/1",
+  "nodes": {
+    "AdverseEvent": {
+      "icon": "lucide:TriangleAlert",
+      "color": "#f87171",
+      "caption": "term"
+    },
+    "ArmGroup": {
+      "icon": "lucide:Users",
+      "color": "#818cf8",
+      "caption": "label"
+    },
+    "ClinicalTrial": {
+      "icon": "lucide:FlaskConical",
+      "color": "#a78bfa",
+      "caption": "nct_id"
+    },
+    "Condition": {
+      "icon": "lucide:Stethoscope",
+      "color": "#34d399",
+      "caption": "name"
+    },
+    "Drug": {
+      "icon": "lucide:Pill",
+      "color": "#fbbf24",
+      "caption": "name"
+    },
+    "Intervention": {
+      "icon": "lucide:Syringe",
+      "color": "#e879f9",
+      "caption": "name"
+    },
+    "MeSHDescriptor": {
+      "icon": "lucide:Tag",
+      "color": "#94a3b8",
+      "caption": "name"
+    },
+    "Outcome": {
+      "icon": "lucide:Target",
+      "color": "#22d3ee",
+      "caption": "measure"
+    },
+    "Publication": {
+      "icon": "lucide:BookOpen",
+      "color": "#2dd4bf",
+      "caption": "pmid"
+    },
+    "Site": {
+      "icon": "lucide:MapPin",
+      "color": "#60a5fa",
+      "caption": "city"
+    },
+    "Sponsor": {
+      "icon": "lucide:Building2",
+      "color": "#fb923c",
+      "caption": "name"
+    }
+  },
+  "edges": {}
+}
